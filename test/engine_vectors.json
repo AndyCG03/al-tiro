@@ -1,0 +1,47 @@
+{
+  "about": "Vectores compartidos del motor de circulación. Los prueban la app (test/engine_vectors_test.dart) y la API (06_sitio_api/test/engine.test.ts, copiado con npm run sync-rules). Los avisos son los del comunicado de la CAMe del 9 dic 2026, 10:00 h.",
+  "now": "2026-12-09T16:00:00Z",
+  "feed": {
+    "region": "cdmx",
+    "date": "2026-12-09",
+    "checkedAt": "2026-12-09T15:50:00Z",
+    "freshUntil": "2026-12-09T16:50:00Z",
+    "items": [
+      { "id": "came-cdmx-2026-12-09-h2-sh", "region": "cdmx", "from": "2026-12-09", "until": "2026-12-09", "title": "Fase I de contingencia ambiental · CAMe", "sourceUrl": "https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i", "kind": "restriction", "digits": [], "holograms": ["two", "none"], "startMinute": 300, "endMinute": 1320 },
+      { "id": "came-cdmx-2026-12-09-h1", "region": "cdmx", "from": "2026-12-09", "until": "2026-12-09", "title": "Fase I de contingencia ambiental · CAMe", "sourceUrl": "https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i", "kind": "restriction", "digits": [1, 3, 4, 5, 7, 9], "holograms": ["one"], "startMinute": 300, "endMinute": 1320 },
+      { "id": "came-cdmx-2026-12-09-h0", "region": "cdmx", "from": "2026-12-09", "until": "2026-12-09", "title": "Fase I de contingencia ambiental · CAMe", "sourceUrl": "https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i", "kind": "restriction", "digits": [3, 4], "holograms": ["zero", "doubleZero"], "startMinute": 300, "endMinute": 1320 }
+    ]
+  },
+  "cases": [
+    { "name": "holograma 1 con terminación 3: calendario del miércoles y contingencia", "date": "2026-12-09", "vehicle": { "plate": "ABC-123", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "restricted", "reason": "extraordinary", "confirmed": true, "windows": [[300, 1320, "extraordinary"], [300, 1320, "weekday"]] } },
+    { "name": "holograma 1 con terminación 2 circula", "date": "2026-12-09", "vehicle": { "plate": "ABC-122", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "allowed", "reason": "ordinaryAllowed", "confirmed": true, "windows": [] } },
+    { "name": "holograma 0 con terminación 3 se restringe en contingencia", "date": "2026-12-09", "vehicle": { "plate": "ABC-123", "issuer": "CDMX", "hologram": "zero" },
+      "expect": { "ordinary": "restricted", "reason": "hologramExempt", "confirmed": true, "windows": [[300, 1320, "extraordinary"]] } },
+    { "name": "holograma 00 con terminación 5 circula", "date": "2026-12-09", "vehicle": { "plate": "ABC-125", "issuer": "CDMX", "hologram": "doubleZero" },
+      "expect": { "ordinary": "allowed", "reason": "hologramExempt", "confirmed": true, "windows": [] } },
+    { "name": "holograma 2 siempre se restringe en Fase I", "date": "2026-12-09", "vehicle": { "plate": "ABC-126", "issuer": "CDMX", "hologram": "two" },
+      "expect": { "ordinary": "restricted", "reason": "extraordinary", "confirmed": true, "windows": [[300, 1320, "extraordinary"]] } },
+    { "name": "foráneo con holograma 1 no reconocido se trata como holograma 2", "date": "2026-12-09", "vehicle": { "plate": "JAL-122", "issuer": "JAL", "hologram": "one" },
+      "expect": { "ordinary": "restricted", "reason": "extraordinary", "confirmed": true, "windows": [[300, 1320, "extraordinary"]] } },
+    { "name": "foráneo con holograma 0 vale sin importar la entidad; sólo aplica el horario matutino", "date": "2026-12-09", "vehicle": { "plate": "JAL-125", "issuer": "JAL", "hologram": "zero" },
+      "expect": { "ordinary": "restricted", "reason": "foreignMorning", "confirmed": true, "windows": [[300, 660, "foreignMorning"]] } },
+    { "name": "exento circula", "date": "2026-12-09", "vehicle": { "plate": "ABC-123", "issuer": "CDMX", "hologram": "exempt" },
+      "expect": { "ordinary": "allowed", "reason": "hologramExempt", "confirmed": true, "windows": [] } },
+    { "name": "placa sólo de letras se trata como holograma 2", "date": "2026-12-09", "vehicle": { "plate": "ABCDEF", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "restricted", "reason": "extraordinary", "confirmed": true, "windows": [[300, 1320, "extraordinary"]] } },
+    { "name": "sin confirmación los avisos no cuentan", "date": "2026-12-09", "feedConfirmed": false, "vehicle": { "plate": "ABC-122", "issuer": "CDMX", "hologram": "two" },
+      "expect": { "ordinary": "allowed", "reason": "ordinaryAllowed", "confirmed": false, "windows": [] } },
+    { "name": "segundo sábado: holograma 1 par no circula", "date": "2026-12-12", "vehicle": { "plate": "ABC-124", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "restricted", "reason": "alternateSaturday", "confirmed": false, "windows": [[300, 1320, "alternateSaturday"]] } },
+    { "name": "segundo sábado: holograma 1 impar circula", "date": "2026-12-12", "vehicle": { "plate": "ABC-123", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "allowed", "reason": "ordinaryAllowed", "confirmed": false, "windows": [] } },
+    { "name": "quinto sábado pide revisión", "date": "2026-08-29", "vehicle": { "plate": "ABC-123", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "review", "reason": "fifthSaturdayReview", "confirmed": false, "windows": [] } },
+    { "name": "constancia vencida pide revisión", "date": "2026-12-09", "vehicle": { "plate": "ABC-122", "issuer": "CDMX", "hologram": "one", "validUntil": "2026-11-30" },
+      "expect": { "ordinary": "review", "reason": "expiredVerification", "confirmed": true, "windows": [] } },
+    { "name": "fuera de la ventana revisada pide actualización", "date": "2027-01-04", "vehicle": { "plate": "ABC-122", "issuer": "CDMX", "hologram": "one" },
+      "expect": { "ordinary": "review", "reason": "policyReview", "confirmed": false, "windows": [] } }
+  ]
+}

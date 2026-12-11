@@ -370,12 +370,20 @@ class OfficialNotice {
       endMinute: end,
     );
   }
-  bool matches(Vehicle v, DateTime date, Region area, int digit) =>
+  /// [hologram] es el holograma efectivo ante contingencia (ver
+  /// RulesEngine.contingencyHologram); por omisión, el capturado.
+  bool matches(
+    Vehicle v,
+    DateTime date,
+    Region area,
+    int digit, {
+    Hologram? hologram,
+  }) =>
       region == area &&
       !civilDate(date).isBefore(civilDate(from)) &&
       !civilDate(date).isAfter(civilDate(until)) &&
       (digits.isEmpty || digits.contains(digit)) &&
-      (holograms.isEmpty || holograms.contains(v.hologram));
+      (holograms.isEmpty || holograms.contains(hologram ?? v.hologram));
 }
 
 class NoticeFeed {

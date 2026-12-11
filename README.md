@@ -33,7 +33,7 @@ flutter pub get
 flutter run -d edge
 ```
 
-Por defecto se consulta la API de Al Tiro en `https://al-tiro.vercel.app`. Para probar otro servidor:
+Por defecto se consulta la API de Al Tiro en el VPS, `https://altiro.179-66-151-14.sslip.io` (dirección temporal; seguirá funcionando cuando se agregue el dominio definitivo). Para probar otro servidor:
 
 ```powershell
 flutter run --dart-define=API_BASE_URL=https://tu-servicio.example

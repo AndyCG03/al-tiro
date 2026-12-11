@@ -28,6 +28,7 @@ En CDMX, los numerales 14.3 y 14.4 de la Gaceta del 1 de julio de 2026 distingue
 | Motocicletas, régimen ordinario | Exención ordinaria; avisos se revisan aparte | Transitorio SÉPTIMO CDMX; Edoméx SEXTO XI |
 | Taxi, carga, permisos y casos especiales | Revisión específica; no se aplican reglas de particular | Regímenes adicionales y excepciones |
 | Contingencias / suspensión | Modelo de avisos versionados vía API | CDMX XI; Edoméx QUINTO/OCTAVO |
+| Holograma efectivo ante contingencia | Sin holograma, placa foránea no reconocida o placa sólo de letras → mismo trato que holograma 2 (`none`); 0/00 vigentes valen sin importar la entidad; exentos y motos conservan el suyo (`RulesEngine.contingencyHologram`; vectores en `test/engine_vectors.json`) | Comunicados de la CAMe del 7–9 dic 2026, inciso 4 de «Restricciones a la circulación» y segunda exención. [Ejemplo](https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i-de-contingencia-ambiental-atmosferica-por-ozono-en-la-zona-metropolitana-del-valle-de-mexico-10-00-hrs) |
 | Certificado vencido o sin vigencia | Revisión, sin asignar holograma por modelo | No se presume una constancia vigente |
 
 ## Cobertura y asuntos pendientes
