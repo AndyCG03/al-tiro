@@ -12,6 +12,24 @@ class RulesEngine {
     return int.parse(group[group.length - 1]);
   }
 
+  /// Holograma con el que se compara un aviso de contingencia de la CAMe.
+  ///
+  /// Los comunicados aplican a quien no porta holograma, a placas foráneas y a
+  /// placas sólo de letras «la misma restricción que a los vehículos que portan
+  /// holograma 2» (se publica como `none` junto a `two`). Los hologramas 0 y 00
+  /// vigentes cuentan «sin importar la entidad federativa». Motocicletas
+  /// conservan su holograma capturado.
+  Hologram contingencyHologram(Vehicle vehicle, {required bool recognized}) {
+    final h = vehicle.hologram;
+    if (vehicle.kind == VehicleKind.motorcycle || h == Hologram.exempt) {
+      return h;
+    }
+    final lettersOnly = !RegExp(r'\d').hasMatch(vehicle.plate);
+    if (lettersOnly || h == Hologram.none) return Hologram.none;
+    if (h == Hologram.zero || h == Hologram.doubleZero) return h;
+    return recognized ? h : Hologram.none;
+  }
+
   CirculationResult evaluate({
     required Vehicle vehicle,
     required DateTime date,
@@ -47,9 +65,22 @@ class RulesEngine {
       return result(Decision.review, 'serviceReview');
     }
     final digit = digitFor(vehicle.plate, firstGroup: policy.firstNumericGroup);
+    final recognized =
+        policy.recognized.contains(vehicle.issuer) ||
+        (policy.zeroOnly.contains(vehicle.issuer) &&
+            [Hologram.doubleZero, Hologram.zero].contains(vehicle.hologram));
+    final asHologram = contingencyHologram(vehicle, recognized: recognized);
     final notices = confirmed
         ? feed.items
-              .where((n) => n.matches(vehicle, d, policy.region, digit))
+              .where(
+                (n) => n.matches(
+                  vehicle,
+                  d,
+                  policy.region,
+                  digit,
+                  hologram: asHologram,
+                ),
+              )
               .toList()
         : <OfficialNotice>[];
     if (notices.any((n) => n.kind == 'suspension') &&
@@ -88,10 +119,6 @@ class RulesEngine {
           : 'validityEnds';
       return result(Decision.review, reason, extra, notices);
     }
-    final recognized =
-        policy.recognized.contains(vehicle.issuer) ||
-        (policy.zeroOnly.contains(vehicle.issuer) &&
-            [Hologram.doubleZero, Hologram.zero].contains(vehicle.hologram));
     final foreign = vehicle.hologram == Hologram.none || !recognized;
     if (!foreign &&
         [

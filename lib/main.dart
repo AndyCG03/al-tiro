@@ -14,7 +14,7 @@ Future<void> main() async {
   await initializeDateFormatting('es');
   const api = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://al-tiro.vercel.app',
+    defaultValue: 'https://altiro.179-66-151-14.sslip.io',
   );
   final bundled = BundledRepository();
   final repository = api.isEmpty

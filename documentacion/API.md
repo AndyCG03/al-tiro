@@ -1,6 +1,6 @@
 # Contrato de API · v1
 
-La app apunta por defecto a `https://al-tiro.vercel.app` y permite cambiar el origen mediante `API_BASE_URL`. Si el servicio falla o se desactiva con un valor vacío, se usa el conjunto local y los avisos quedan sin confirmar. El backend de Al Tiro publica reglas y avisos revisados a partir de documentos oficiales.
+La app apunta por defecto a `https://altiro.179-66-151-14.sslip.io` (VPS; desde la 1.0.9) y permite cambiar el origen mediante `API_BASE_URL`. Si el servicio falla o se desactiva con un valor vacío, se usa el conjunto local y los avisos quedan sin confirmar. El backend de Al Tiro publica reglas y avisos revisados a partir de documentos oficiales.
 
 ## GET /v1/rules?region=cdmx
 
@@ -41,3 +41,9 @@ Las restricciones extraordinarias se suman al calendario. Sólo una suspensión 
 - Errores, documentos incompletos o cobertura incierta deben retornar esa incertidumbre; no convertir fallos de captura de avisos en `complete`.
 
 `sourceUrls` orienta hacia las autoridades de la zona y `reviewedSourceUrls` enlaza las fuentes registradas por el operador. Son campos informativos. Para que un APK previo use estos cambios se necesita una nueva compilación.
+
+## Cambios en la versión para el VPS (rama `vps` de la API)
+
+- `/v1/notices` añade `confirmedBy`: `"reader"` (lector automático de la CAMe, `freshUntil` = lectura + 60 min), `"person"` (revisión humana, 3 h) o `null`. El resto del contrato no cambia: las APK actuales siguen funcionando.
+- Los avisos automáticos de una Fase I usan `holograms: ["two", "none"]` para holograma 2 y vehículos sin holograma reconocido; la app compara con `RulesEngine.contingencyHologram`.
+- Cuentas (Bearer): `POST /v1/auth/register` `{name, email, password, region, accept: true}` y `POST /v1/auth/login` `{email, password}` devuelven `{token, expiresAt, user}`; `POST /v1/auth/logout`; `GET`/`DELETE /v1/me`; `GET`/`PUT /v1/me/vehicles` `{vehicles: [...]}` (máx. 10; sin fotos, documentos ni bitácora); `GET /v1/me/today`.
