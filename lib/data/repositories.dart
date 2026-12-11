@@ -73,7 +73,8 @@ class ApiRepository implements CirculationRepository {
       final responses = await Future.wait([
         _client
             .get(
-              endpoint('rules', {'region': region.name}),
+              // v=2: reglas de servicios y zonas de la 1.1.0 (ver API.md).
+              endpoint('rules', {'region': region.name, 'v': '2'}),
               headers: {'Accept': 'application/json'},
             )
             .timeout(const Duration(seconds: 10)),

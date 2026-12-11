@@ -653,6 +653,103 @@
           ]
         ]
       }
+    },
+    {
+      "name": "motocicleta sin holograma no se restringe en Fase I",
+      "date": "2026-12-09",
+      "vehicle": {
+        "plate": "12ABC",
+        "issuer": "CDMX",
+        "hologram": "none",
+        "kind": "motorcycle"
+      },
+      "expect": {
+        "ordinary": "allowed",
+        "reason": "motorcycleExempt",
+        "confirmed": true,
+        "windows": []
+      }
+    },
+    {
+      "name": "Edoméx: placa sólo de letras descansa todos los sábados",
+      "date": "2026-12-12",
+      "vehicle": {
+        "plate": "ABCDEF",
+        "issuer": "MX",
+        "hologram": "one"
+      },
+      "expect": {
+        "ordinary": "restricted",
+        "reason": "everySaturday",
+        "confirmed": false,
+        "windows": [
+          [
+            300,
+            1320,
+            "everySaturday"
+          ]
+        ]
+      },
+      "region": "toluca"
+    },
+    {
+      "name": "CDMX: placa sólo de letras es par (segundo sábado)",
+      "date": "2026-12-12",
+      "vehicle": {
+        "plate": "ABCDEF",
+        "issuer": "CDMX",
+        "hologram": "one"
+      },
+      "expect": {
+        "ordinary": "restricted",
+        "reason": "alternateSaturday",
+        "confirmed": false,
+        "windows": [
+          [
+            300,
+            1320,
+            "alternateSaturday"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "servicio funerario con constancia vencida pide revisión",
+      "date": "2026-12-09",
+      "vehicle": {
+        "plate": "ABC-126",
+        "issuer": "CDMX",
+        "hologram": "two",
+        "exemptions": [
+          "funeral"
+        ],
+        "validUntil": "2026-11-30"
+      },
+      "expect": {
+        "ordinary": "review",
+        "reason": "expiredVerification",
+        "confirmed": true,
+        "windows": []
+      }
+    },
+    {
+      "name": "discapacidad no depende de la vigencia",
+      "date": "2026-12-09",
+      "vehicle": {
+        "plate": "ABC-126",
+        "issuer": "CDMX",
+        "hologram": "two",
+        "exemptions": [
+          "disability"
+        ],
+        "validUntil": "2026-11-30"
+      },
+      "expect": {
+        "ordinary": "allowed",
+        "reason": "disabilityExempt",
+        "confirmed": true,
+        "windows": []
+      }
     }
   ]
 }

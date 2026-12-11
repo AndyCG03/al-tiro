@@ -86,6 +86,20 @@ class _VehicleFormState extends State<VehicleForm> {
       federal = widget.vehicle?.federalPlates ?? false;
   late Set<Exemption> exemptions = {...?widget.vehicle?.exemptions};
 
+  /// Aviso cuando la zona elegida no tiene regla revisada para el tipo.
+  String? _zoneWarning(AppText t) {
+    final policy = widget.controller.snapshot?.policy;
+    if (policy == null) return null;
+    final zone = t(regionKey(widget.controller.region));
+    if (kind == VehicleKind.taxi && policy.taxiStartMinute == null) {
+      return t('zoneTaxiReview').replaceAll('{zone}', zone);
+    }
+    if (kind == VehicleKind.cargo && !policy.cargoOrdinary) {
+      return t('zoneCargoReview').replaceAll('{zone}', zone);
+    }
+    return null;
+  }
+
   void setKind(VehicleKind value) => setState(() {
     kind = value;
     final allowed = appearancesByKind[value]!;
@@ -216,17 +230,22 @@ class _VehicleFormState extends State<VehicleForm> {
                     t('formBody'),
                   ),
                   VehicleKindPicker(value: kind, onChanged: setKind),
+                  if (_zoneWarning(t) case final warning?)
+                    _Notice(warning),
                   const SizedBox(height: 22),
                   if (appearancesByKind[kind]!.length > 1) ...[
                     VehicleArtPicker(
                       value: appearance,
                       options: appearancesByKind[kind]!,
                       onChanged: (v) => setState(() {
+                        final was = appearance == VehicleAppearance.reefer;
                         appearance = v;
                         if (kind == VehicleKind.cargo) {
-                          refrigerated = v == VehicleAppearance.reefer
-                              ? true
-                              : refrigerated;
+                          if (v == VehicleAppearance.reefer) {
+                            refrigerated = true;
+                          } else if (was) {
+                            refrigerated = false;
+                          }
                         }
                       }),
                     ),
@@ -259,18 +278,30 @@ class _VehicleFormState extends State<VehicleForm> {
                   field(
                     TextFormField(
                       controller: _plate,
-                      maxLength: 15,
+                      maxLength: 12,
                       textCapitalization: TextCapitalization.characters,
                       decoration: InputDecoration(
                         labelText: t('plate'),
                         helperText: t('sample'),
                         counterText: '',
                       ),
-                      validator: (s) => s == null || s.trim().isEmpty
-                          ? t('required')
-                          : !RegExp(r'^[A-Za-z0-9 -]+$').hasMatch(s.trim())
-                          ? t('invalidPlate')
-                          : null,
+                      validator: (s) {
+                        final plate = (s ?? '').trim().toUpperCase();
+                        if (plate.isEmpty) return t('required');
+                        if (plate.length < 2 ||
+                            !RegExp(r'^[A-Z0-9 -]+$').hasMatch(plate)) {
+                          return t('invalidPlate');
+                        }
+                        // Misma placa en otro vehículo: casi siempre un duplicado.
+                        String norm(String p) =>
+                            p.toUpperCase().replaceAll(RegExp(r'[ -]'), '');
+                        final dup = widget.controller.vehicles.any(
+                          (v) =>
+                              v.id != widget.vehicle?.id &&
+                              norm(v.plate) == norm(plate),
+                        );
+                        return dup ? t('duplicatePlate') : null;
+                      },
                     ),
                   ),
                   field(
@@ -369,6 +400,11 @@ class _VehicleFormState extends State<VehicleForm> {
                         style: TextStyle(color: Theme.of(c).colorScheme.error),
                       ),
                     ),
+                  if (validUntil != null &&
+                      civilDate(
+                        validUntil!,
+                      ).isBefore(civilDate(widget.controller.now)))
+                    _Notice(t('validityExpiredHint')),
                   _HelpText(t('validUntilHelp')),
                   field(
                     OutlinedButton.icon(
@@ -411,6 +447,8 @@ class _VehicleFormState extends State<VehicleForm> {
                   ),
                   const SizedBox(height: 8),
                   _ExemptionsPicker(
+                    zoneExemptions: widget.controller.snapshot?.policy.exemptions,
+                    zoneName: t(regionKey(widget.controller.region)),
                     value: exemptions,
                     onChanged: (v) => setState(() => exemptions = v),
                   ),
@@ -576,7 +614,14 @@ const _exemptionIcons = <Exemption, IconData>{
 };
 
 class _ExemptionsPicker extends StatelessWidget {
-  const _ExemptionsPicker({required this.value, required this.onChanged});
+  const _ExemptionsPicker({
+    required this.value,
+    required this.onChanged,
+    required this.zoneExemptions,
+    required this.zoneName,
+  });
+  final Set<Exemption>? zoneExemptions;
+  final String zoneName;
   final Set<Exemption> value;
   final ValueChanged<Set<Exemption>> onChanged;
   @override
@@ -609,7 +654,40 @@ class _ExemptionsPicker extends StatelessWidget {
               ),
           ],
         ),
+        for (final e in value)
+          if (zoneExemptions != null && !zoneExemptions!.contains(e))
+            _Notice(
+              '${t('ex_${e.name}')}: ${t('exemptionNotInZone').replaceAll('{zone}', zoneName)}',
+            ),
       ],
+    );
+  }
+}
+
+/// Aviso en línea, no bloqueante, para prevenir errores de captura.
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext c) {
+    final scheme = Theme.of(c).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 4),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.tertiaryContainer.withValues(alpha: .55),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 18, color: scheme.tertiary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      ),
     );
   }
 }

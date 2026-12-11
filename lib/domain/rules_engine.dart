@@ -60,6 +60,7 @@ class RulesEngine {
     final d = civilDate(date);
     final confirmed = feed.isFresh(d, policy.region, now);
     final advisories = <String>[];
+    String? contingencySource;
     CirculationResult result(
       Decision decision,
       String reason, [
@@ -74,6 +75,7 @@ class RulesEngine {
       noticeTitles: notices.map((n) => n.title).toList(),
       notices: notices,
       advisories: List.unmodifiable(advisories),
+      contingencySource: contingencySource,
     );
     if (!policy.enabled ||
         d.isBefore(policy.from) ||
@@ -90,6 +92,17 @@ class RulesEngine {
       if (!vehicle.exemptions.contains(e)) continue;
       if (!policy.exemptions.contains(e)) {
         return result(Decision.review, 'exemptionReview');
+      }
+      // PCAA XII.1: escolar y funerario, «con holograma de verificación
+      // vigente»; sin vigencia se revisa como cualquier constancia.
+      if ((e == Exemption.schoolTransport || e == Exemption.funeral) &&
+          vehicle.hologram != Hologram.none &&
+          (vehicle.validUntil == null ||
+              d.isAfter(civilDate(vehicle.validUntil!)))) {
+        return result(
+          Decision.review,
+          vehicle.validUntil == null ? 'missingValidity' : 'expiredVerification',
+        );
       }
       if (contingencyProof.contains(e) ||
           e == Exemption.antique /* sólo Toluca/Tianguistenco, SEXTO X */ ) {
@@ -164,9 +177,10 @@ class RulesEngine {
       // salvo perecederos en unidad refrigerada (PCAA XII.1).
       if (contingencyDay && !vehicle.refrigeratedPerishables) {
         if (contingency?.hasCargoWindow == true) {
+          contingencySource = contingency!.sourceUrl;
           extra.add(
             TimeWindow(
-              contingency!.cargoStartMinute!,
+              contingency.cargoStartMinute!,
               contingency.cargoEndMinute!,
               'cargoContingency',
             ),
@@ -192,6 +206,7 @@ class RulesEngine {
         if (restrictions.isNotEmpty && contingency?.hasTaxiWindow != true) {
           return result(Decision.review, 'serviceReview', [], notices);
         }
+        if (restrictions.isNotEmpty) contingencySource = contingency!.sourceUrl;
         extra = restrictions
             .map(
               (n) => TimeWindow(
@@ -202,6 +217,11 @@ class RulesEngine {
             )
             .take(1)
             .toList();
+      } else if (vehicle.kind == VehicleKind.motorcycle) {
+        // Los incisos de Fase I son para autos particulares y unidades sin
+        // holograma (antiguos, demostración, permisos); la restricción de
+        // motocicletas es de Fase II (PCAA XI), que siempre se revisa a mano.
+        if (contingencyDay) advisories.add('motorcycleContingency');
       } else {
         extra = restrictions
             .map(
@@ -210,7 +230,9 @@ class RulesEngine {
             .toList();
       }
     }
-    final scoped = cargo ? <OfficialNotice>[] : notices;
+    final scoped = cargo || vehicle.kind == VehicleKind.motorcycle
+        ? <OfficialNotice>[]
+        : notices;
 
     if (vehicle.kind == VehicleKind.motorcycle) {
       return result(
@@ -281,7 +303,10 @@ class RulesEngine {
     }
     if (d.weekday == DateTime.saturday) {
       final ordinal = ((d.day - 1) ~/ 7) + 1;
-      if (foreign || vehicle.hologram == Hologram.two) {
+      final lettersOnly = !RegExp(r'\d').hasMatch(vehicle.plate);
+      if (foreign ||
+          vehicle.hologram == Hologram.two ||
+          (lettersOnly && policy.lettersOnlyEverySaturday)) {
         windows.add(TimeWindow(start, dayEnd, 'everySaturday'));
         reason = 'everySaturday';
       } else if (ordinal == 5 && policy.fifthSaturdayReview) {

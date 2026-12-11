@@ -47,3 +47,10 @@ Las restricciones extraordinarias se suman al calendario. Sólo una suspensión 
 - `/v1/notices` añade `confirmedBy`: `"reader"` (lector automático de la CAMe, `freshUntil` = lectura + 60 min), `"person"` (revisión humana, 3 h) o `null`. El resto del contrato no cambia: las APK actuales siguen funcionando.
 - Los avisos automáticos de una Fase I usan `holograms: ["two", "none"]` para holograma 2 y vehículos sin holograma reconocido; la app compara con `RulesEngine.contingencyHologram`.
 - Cuentas (Bearer): `POST /v1/auth/register` `{name, email, password, region, accept: true}` y `POST /v1/auth/login` `{email, password}` devuelven `{token, expiresAt, user}`; `POST /v1/auth/logout`; `GET`/`DELETE /v1/me`; `GET`/`PUT /v1/me/vehicles` `{vehicles: [...]}` (máx. 10; sin fotos, documentos ni bitácora); `GET /v1/me/today`.
+
+## Cambios de la 1.1.0
+
+- `GET /v1/rules?region=…&v=2`: la app 1.1.0 envía `v=2` y recibe los campos nuevos de la política: `taxiStartMinute` (nulo = sin regla revisada), `cargoOrdinary`, `foreignReview`, `exemptions` y `lettersOnlyEverySaturday`. Sin `v=2` (apps anteriores), «Valle de México» se sirve con `enabled: false`, porque esas versiones no saben aplicar sus revisiones.
+- `GET /v1/notices` añade `contingency` (o `null`): `{region, date, sourceUrl, cargoStartMinute, cargoEndMinute, taxiStartMinute, taxiEndMinute}`. Sale de los incisos de carga y taxis del comunicado de la CAMe. Cada ventana va completa o en `null`, y el fin es mayor que el inicio; si no, la app la descarta y pide revisión.
+- Vehículos (`/v1/me/vehicles`): `cargoWeight` (`light`/`heavy`), `refrigeratedPerishables`, `federalPlates` y `exemptions`. Los límites son los del formulario de la app: nombre de hasta 35 caracteres, placa de 2 a 12 (letras, números, espacios y guiones), año-modelo de 1900 al año siguiente, y sin placas repetidas.
+- Si algún vehículo declara la exención `disability` (dato personal sensible), `PUT /v1/me/vehicles` exige `sensitiveConsent: true` en el cuerpo; sin él responde 422.
