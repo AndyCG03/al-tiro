@@ -43,5 +43,25 @@
     "file": "assets/images/hologram_exempt.png",
     "bytes": 4521,
     "originalBytes": 1017695
+  },
+  {
+    "file": "assets/images/vehicle_taxi.png",
+    "bytes": 10400,
+    "originalBytes": 890158
+  },
+  {
+    "file": "assets/images/vehicle_van.png",
+    "bytes": 8774,
+    "originalBytes": 886488
+  },
+  {
+    "file": "assets/images/vehicle_reefer.png",
+    "bytes": 7769,
+    "originalBytes": 924700
+  },
+  {
+    "file": "assets/images/vehicle_truck.png",
+    "bytes": 7837,
+    "originalBytes": 817241
   }
 ]

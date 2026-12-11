@@ -266,6 +266,22 @@ class ResultDetail extends StatelessWidget {
               ),
             ),
           ],
+          for (final note in result.advisories)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: Theme.of(c).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(t(note))),
+                ],
+              ),
+            ),
           if (!result.noticesConfirmed) ...[
             const Divider(),
             Text(

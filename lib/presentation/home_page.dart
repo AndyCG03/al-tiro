@@ -6,6 +6,7 @@ import '../domain/models.dart';
 import '../l10n/app_text.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'zone_picker.dart';
 import 'brand_components.dart';
 
 class HomePage extends StatelessWidget {
@@ -51,28 +52,7 @@ class HomePage extends StatelessWidget {
               : '${t('greeting')} ${controller.displayName}.',
           prettyDate(c, controller.selectedDate),
         ),
-        DropdownButtonFormField<Region>(
-          key: ValueKey(controller.region),
-          initialValue: controller.region,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: t('where'),
-            prefixIcon: const Icon(Icons.location_on_outlined),
-          ),
-          items: Region.values
-              .map(
-                (r) => DropdownMenuItem(
-                  value: r,
-                  child: Text(t(regionKey(r)), overflow: TextOverflow.ellipsis),
-                ),
-              )
-              .toList(),
-          onChanged: (r) {
-            if (r != null) {
-              controller.setRegion(r);
-            }
-          },
-        ),
+        ZoneButton(controller),
         const SizedBox(height: 18),
         if (v == null)
           EmptyGarage(add: add)
@@ -229,7 +209,15 @@ class HomePage extends StatelessWidget {
                           prettyDate(c, next, 'EEEE d MMM'),
                           style: Theme.of(c).textTheme.titleLarge,
                         ),
-                        const Text('05:00–22:00'),
+                        Text(
+                          controller
+                                  .evaluate(next)
+                                  ?.windows
+                                  .map((w) => w.label)
+                                  .toSet()
+                                  .join(' · ') ??
+                              '',
+                        ),
                       ],
                     ),
                   ),

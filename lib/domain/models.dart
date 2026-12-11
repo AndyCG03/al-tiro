@@ -4,7 +4,56 @@ enum Hologram { doubleZero, zero, one, two, exempt, none }
 
 enum VehicleKind { car, motorcycle, taxi, cargo, special }
 
-enum VehicleAppearance { hatchback, sedan, suv, pickup, moto }
+enum VehicleAppearance {
+  hatchback,
+  sedan,
+  suv,
+  pickup,
+  moto,
+  taxi,
+  van,
+  truck,
+  reefer,
+}
+
+/// Peso bruto vehicular de una unidad de carga. 3.8 t es el umbral que usan
+/// los avisos de la Semovi para carga pesada en CDMX.
+enum CargoWeight { light, heavy }
+
+/// Supuestos de exención que declara el usuario. Cada zona reconoce los suyos
+/// (RulePolicy.exemptions); uno no reconocido pide revisión, nunca exenta.
+enum Exemption {
+  disability,
+  autoregulation,
+  schoolTransport,
+  funeral,
+  emergency,
+  antique,
+}
+
+/// Grupo de apariencias por tipo de vehículo, para el selector.
+const appearancesByKind = <VehicleKind, List<VehicleAppearance>>{
+  VehicleKind.car: [
+    VehicleAppearance.hatchback,
+    VehicleAppearance.sedan,
+    VehicleAppearance.suv,
+    VehicleAppearance.pickup,
+  ],
+  VehicleKind.motorcycle: [VehicleAppearance.moto],
+  VehicleKind.taxi: [VehicleAppearance.taxi],
+  VehicleKind.cargo: [
+    VehicleAppearance.van,
+    VehicleAppearance.pickup,
+    VehicleAppearance.truck,
+    VehicleAppearance.reefer,
+  ],
+  VehicleKind.special: [
+    VehicleAppearance.hatchback,
+    VehicleAppearance.sedan,
+    VehicleAppearance.suv,
+    VehicleAppearance.van,
+  ],
+};
 
 enum Decision { allowed, restricted, review }
 
@@ -129,12 +178,22 @@ class Vehicle {
     this.policyNumber = '',
     this.assistancePhone = '',
     this.photoPath = '',
+    this.cargoWeight = CargoWeight.light,
+    this.refrigeratedPerishables = false,
+    this.federalPlates = false,
+    this.exemptions = const {},
   });
   final String id, name, plate, origin, issuer;
   final List<VehicleDocument> documents;
   final List<MaintenanceEntry> maintenance;
   final String insurer, policyNumber, assistancePhone;
   final String photoPath;
+
+  /// Sólo para carga: peso bruto, perecederos en unidad refrigerada y placas
+  /// federales. Los demás tipos los ignoran.
+  final CargoWeight cargoWeight;
+  final bool refrigeratedPerishables, federalPlates;
+  final Set<Exemption> exemptions;
   Vehicle withDocuments(List<VehicleDocument> value) =>
       withRecords(documents: value);
   Vehicle withRecords({
@@ -160,16 +219,19 @@ class Vehicle {
     policyNumber: policyNumber,
     assistancePhone: assistancePhone,
     photoPath: photoPath ?? this.photoPath,
+    cargoWeight: cargoWeight,
+    refrigeratedPerishables: refrigeratedPerishables,
+    federalPlates: federalPlates,
+    exemptions: exemptions,
   );
   final int modelYear;
   final Hologram hologram;
   final VehicleKind kind;
   final VehicleAppearance appearance;
-  VehicleAppearance get displayAppearance => kind == VehicleKind.motorcycle
-      ? VehicleAppearance.moto
-      : appearance == VehicleAppearance.moto
-      ? VehicleAppearance.hatchback
-      : appearance;
+  VehicleAppearance get displayAppearance {
+    final allowed = appearancesByKind[kind]!;
+    return allowed.contains(appearance) ? appearance : allowed.first;
+  }
   final DateTime? validUntil, lastVerified;
   final bool isPermit;
   Map<String, dynamic> toJson() => {
@@ -191,6 +253,10 @@ class Vehicle {
     'policyNumber': policyNumber,
     'assistancePhone': assistancePhone,
     'photoPath': photoPath,
+    'cargoWeight': cargoWeight.name,
+    'refrigeratedPerishables': refrigeratedPerishables,
+    'federalPlates': federalPlates,
+    'exemptions': exemptions.map((e) => e.name).toList()..sort(),
   };
   factory Vehicle.fromJson(Map<String, dynamic> j) => Vehicle(
     id: j['id'] as String,
@@ -223,6 +289,15 @@ class Vehicle {
     policyNumber: j['policyNumber'] as String? ?? '',
     assistancePhone: j['assistancePhone'] as String? ?? '',
     photoPath: j['photoPath'] as String? ?? '',
+    cargoWeight:
+        CargoWeight.values.where((w) => w.name == j['cargoWeight']).firstOrNull ??
+        CargoWeight.light,
+    refrigeratedPerishables: j['refrigeratedPerishables'] == true,
+    federalPlates: j['federalPlates'] == true,
+    exemptions: {
+      for (final name in (j['exemptions'] as List?) ?? const [])
+        ...Exemption.values.where((e) => e.name == name),
+    },
   );
 }
 
@@ -255,6 +330,10 @@ class RulePolicy {
     required this.firstNumericGroup,
     required this.fifthSaturdayReview,
     required this.enabled,
+    this.taxiStartMinute,
+    this.cargoOrdinary = false,
+    this.foreignReview = false,
+    this.exemptions = const {},
   });
   final String version;
   final Region region;
@@ -263,6 +342,19 @@ class RulePolicy {
   final Map<int, List<int>> weekdays;
   final Set<String> recognized, zeroOnly;
   final bool firstNumericGroup, fifthSaturdayReview, enabled;
+
+  /// Inicio de la restricción ordinaria de taxis (300 = 05:00, 600 = 10:00).
+  /// Nulo: la zona no tiene fuente revisada para taxis y se pide revisión.
+  final int? taxiStartMinute;
+
+  /// La zona aplica su calendario ordinario a vehículos de carga.
+  final bool cargoOrdinary;
+
+  /// Los foráneos no reconocidos piden revisión (sin texto para esa zona).
+  final bool foreignReview;
+
+  /// Exenciones que reconoce el programa de la zona.
+  final Set<Exemption> exemptions;
   factory RulePolicy.fromJson(Map<String, dynamic> j) {
     if (j['schemaVersion'] != 1) {
       throw const FormatException('Unsupported rules schema');
@@ -304,6 +396,13 @@ class RulePolicy {
       firstNumericGroup: j['firstNumericGroup'] == true,
       fifthSaturdayReview: j['fifthSaturdayReview'] == true,
       enabled: j['enabled'] == true,
+      taxiStartMinute: j['taxiStartMinute'] as int?,
+      cargoOrdinary: j['cargoOrdinary'] == true,
+      foreignReview: j['foreignReview'] == true,
+      exemptions: {
+        for (final name in (j['exemptions'] as List?) ?? const [])
+          ...Exemption.values.where((e) => e.name == name),
+      },
     );
   }
 }
@@ -386,6 +485,63 @@ class OfficialNotice {
       (holograms.isEmpty || holograms.contains(hologram ?? v.hologram));
 }
 
+/// Medidas de contingencia que no dependen del holograma: carga y taxis.
+/// Vienen de los incisos del comunicado de la CAMe (PCAA CDMX 2019, XI y XII).
+class ContingencyDay {
+  const ContingencyDay({
+    required this.region,
+    required this.date,
+    required this.sourceUrl,
+    this.cargoStartMinute,
+    this.cargoEndMinute,
+    this.taxiStartMinute,
+    this.taxiEndMinute,
+  });
+  final Region region;
+  final DateTime date;
+  final String sourceUrl;
+
+  /// Carga local y federal deja de circular en esta ventana (06:00–10:00).
+  final int? cargoStartMinute, cargoEndMinute;
+
+  /// Taxis restringidos por el comunicado: esta ventana (10:00–22:00).
+  final int? taxiStartMinute, taxiEndMinute;
+
+  bool get hasCargoWindow =>
+      cargoStartMinute != null && cargoEndMinute != null;
+  bool get hasTaxiWindow => taxiStartMinute != null && taxiEndMinute != null;
+
+  static ContingencyDay? tryParse(Object? j) {
+    if (j is! Map) return null;
+    try {
+      final url = Uri.parse(j['sourceUrl'] as String);
+      if (url.scheme != 'https' || !url.host.endsWith('.gob.mx')) return null;
+      int? minute(String k) {
+        final v = j[k];
+        return v is int && v >= 0 && v <= 1440 ? v : null;
+      }
+
+      final day = ContingencyDay(
+        region: Region.values.byName(j['region'] as String),
+        date: DateTime.parse(j['date'] as String),
+        sourceUrl: j['sourceUrl'] as String,
+        cargoStartMinute: minute('cargoStartMinute'),
+        cargoEndMinute: minute('cargoEndMinute'),
+        taxiStartMinute: minute('taxiStartMinute'),
+        taxiEndMinute: minute('taxiEndMinute'),
+      );
+      if ((day.hasCargoWindow &&
+              day.cargoEndMinute! <= day.cargoStartMinute!) ||
+          (day.hasTaxiWindow && day.taxiEndMinute! <= day.taxiStartMinute!)) {
+        return null;
+      }
+      return day;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 class NoticeFeed {
   const NoticeFeed({
     this.items = const [],
@@ -394,7 +550,9 @@ class NoticeFeed {
     this.forDate,
     this.checkedAt,
     this.freshUntil,
+    this.contingency,
   });
+  final ContingencyDay? contingency;
   final List<OfficialNotice> items;
   final bool complete;
   final Region? region;
@@ -420,7 +578,12 @@ class CirculationResult {
     required this.noticesConfirmed,
     this.noticeTitles = const [],
     this.notices = const [],
+    this.advisories = const [],
   });
+
+  /// Notas que no cambian la decisión (p. ej. permisos que hay que portar,
+  /// horarios de carga pesada de la Semovi). Claves de AppText.
+  final List<String> advisories;
   final Decision ordinary;
   final List<TimeWindow> windows;
   final String reason;

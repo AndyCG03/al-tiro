@@ -52,5 +52,29 @@
     "id": "exempt",
     "source": "C:\\Users\\andyc\\.codex\\generated_images\\01a16479-3d5f-77a1-8b88-03cf773fc0f2\\exec-161679ef-1f50-415c-95b9-805e77e66109.png",
     "prompt": "Use case: illustration-story. One minimalist educational reference illustration for an app explaining Mexican vehicle verification hologram categories. Show a generic stylized rectangular windshield sticker card with softly rounded corners, a wide charcoal header with tiny white car icon, warm white body and one huge perfectly readable charcoal symbol \"E\" centered. Narrow orange #FF7900 stripe at bottom, small amber #FFBE22 corner tab. No extra digits or words. No state branding or coat of arms, no official seals, no QR, no serial numbers, no dates, no security patterns. This is a simplified educational pictogram, NOT an authentic document reproduction. Flat vector style, no shadows, no gradients, no texture. Genuine transparent background. Landscape 3:2 composition and clear padding. Match the same layout across category symbols. Clean geometric shapes, readable at 120px wide. Only one card."
+  },
+  {
+    "type": "vehicle",
+    "id": "taxi",
+    "source": "C:\\Users\\andyc/.codex/generated_images/01a266f0-cde9-78b2-a0e2-6a9e798054c1\\exec-b37afe12-e229-4674-a26b-a13149fa8a1c.png",
+    "prompt": "Codex image generation, same template as the set with the sedan and pickup attached as style references: compact four-door sedan used as a city taxi, small generic rounded roof sign (blank, no text), white lower-door band"
+  },
+  {
+    "type": "vehicle",
+    "id": "van",
+    "source": "C:\\Users\\andyc/.codex/generated_images/01a266f0-cde9-78b2-a0e2-6a9e798054c1\\exec-92b3471f-cc9c-43d8-8c84-6607c461c5b1.png",
+    "prompt": "Codex image generation, same template as the set with the sedan and pickup attached as style references: small delivery panel van, tall boxy body, side sliding door, no rear windows"
+  },
+  {
+    "type": "vehicle",
+    "id": "reefer",
+    "source": "C:\\Users\\andyc/.codex/generated_images/01a266f0-cde9-78b2-a0e2-6a9e798054c1\\exec-22da4d98-d551-4a47-9c85-b57180e61a26.png",
+    "prompt": "Codex image generation, same template as the set with the sedan and pickup attached as style references: medium box truck with refrigeration unit and fan grille on the front top of the box and a small white snowflake pictogram"
+  },
+  {
+    "type": "vehicle",
+    "id": "truck",
+    "source": "C:\\Users\\andyc/.codex/generated_images/01a266f3-a23d-7490-93b5-c51ffa827351\\exec-895e10df-14d6-4bd6-9dbf-923c8bebfac6.png",
+    "prompt": "Codex image generation, same template as the set with the sedan and pickup attached as style references: plain medium two-axle box truck for dry non-perishable cargo, flat amber box with thin orange stripe (second attempt; the first had a blurred artifact)"
   }
 ]
