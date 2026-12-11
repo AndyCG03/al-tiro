@@ -2,7 +2,7 @@
   "policies": [
     {
       "schemaVersion": 1,
-      "version": "2026.10.22-baseline.1",
+      "version": "2026.12.11-servicios.1",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -41,13 +41,29 @@
           "id": "cdmx-hnc-2014",
           "title": "Gaceta Oficial del Distrito Federal · 19 junio 2014 · No. 1882",
           "url": "https://data.consejeria.cdmx.gob.mx/portal_old/uploads/gacetas/1906201421236d2801b.pdf",
-          "sections": "IV.2–IV.4, V, VII, X y XI; páginas 8–11. Verificación y avisos vigentes se revisan por separado."
+          "sections": "I (definiciones de taxi y vehículo de carga), IV.1–IV.4 (las tablas aplican a particulares, carga, colectivo y taxis), V, VII (exenciones), X y XI; páginas 7–11."
+        },
+        {
+          "id": "cdmx-pcaa-2019",
+          "title": "Gaceta Oficial de la Ciudad de México · 28 mayo 2019 · Programa para Prevenir y Responder a Contingencias Ambientales Atmosféricas",
+          "url": "https://proyectos.sedema.cdmx.gob.mx/datos/storage/app/media/gacetas/GOCDMX_19-05-28_programacontingencias.pdf",
+          "sections": "XI (medidas en transporte: carga 06:00–10:00, taxis 05:00–10:00) y XII.1–XII.2 (exenciones: perecederos refrigerados, escolar, funerario, discapacidad, emergencias)."
         }
+      ],
+      "taxiStartMinute": 300,
+      "cargoOrdinary": true,
+      "foreignReview": false,
+      "exemptions": [
+        "disability",
+        "schoolTransport",
+        "funeral",
+        "emergency",
+        "autoregulation"
       ]
     },
     {
       "schemaVersion": 1,
-      "version": "2026.10.22-baseline.1",
+      "version": "2026.12.11-servicios.1",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -94,13 +110,24 @@
           "id": "edomex-zmvt-zmst-2025",
           "title": "Gaceta del Gobierno del Estado de México · 30 junio 2025",
           "url": "https://legislacion.edomex.gob.mx/sites/legislacion.edomex.gob.mx/files/files/pdf/gct/2025/junio/jun301/jun301c.pdf",
-          "sections": "PRIMERO–SEXTO y OCTAVO; páginas 80–82. Calendario, reconocimiento, foráneos y exenciones."
+          "sections": "PRIMERO (municipios), SEGUNDO, TERCERO (5:00–22:00; transporte local público de pasajeros 10:00–22:00), CUARTO, SEXTO (exenciones: A, D, escolar, funerario, emergencias, auto antiguo, motocicletas; IX taxis en contingencia) y OCTAVO; páginas 80–82."
         }
+      ],
+      "taxiStartMinute": 600,
+      "cargoOrdinary": true,
+      "foreignReview": false,
+      "exemptions": [
+        "disability",
+        "schoolTransport",
+        "funeral",
+        "emergency",
+        "autoregulation",
+        "antique"
       ]
     },
     {
       "schemaVersion": 1,
-      "version": "2026.10.22-baseline.1",
+      "version": "2026.12.11-servicios.1",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -147,13 +174,24 @@
           "id": "edomex-zmvt-zmst-2025",
           "title": "Gaceta del Gobierno del Estado de México · 30 junio 2025",
           "url": "https://legislacion.edomex.gob.mx/sites/legislacion.edomex.gob.mx/files/files/pdf/gct/2025/junio/jun301/jun301c.pdf",
-          "sections": "PRIMERO–SEXTO y OCTAVO; páginas 80–82. Calendario, reconocimiento, foráneos y exenciones."
+          "sections": "PRIMERO (municipios), SEGUNDO, TERCERO (5:00–22:00; transporte local público de pasajeros 10:00–22:00), CUARTO, SEXTO (exenciones: A, D, escolar, funerario, emergencias, auto antiguo, motocicletas; IX taxis en contingencia) y OCTAVO; páginas 80–82."
         }
+      ],
+      "taxiStartMinute": 600,
+      "cargoOrdinary": true,
+      "foreignReview": false,
+      "exemptions": [
+        "disability",
+        "schoolTransport",
+        "funeral",
+        "emergency",
+        "autoregulation",
+        "antique"
       ]
     },
     {
       "schemaVersion": 1,
-      "version": "2026.10.22-baseline.1",
+      "version": "2026.12.11-servicios.1",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -182,7 +220,7 @@
         "GTO",
         "MIC"
       ],
-      "enabled": false,
+      "enabled": true,
       "region": "valleMexico",
       "firstNumericGroup": false,
       "fifthSaturdayReview": true,
@@ -197,11 +235,20 @@
       ],
       "sources": [
         {
-          "id": "edomex-zmvt-zmst-2025",
-          "title": "Gaceta del Gobierno del Estado de México · 30 junio 2025",
-          "url": "https://legislacion.edomex.gob.mx/sites/legislacion.edomex.gob.mx/files/files/pdf/gct/2025/junio/jun301/jun301c.pdf",
-          "sections": "PRIMERO–SEXTO y OCTAVO; páginas 80–82. Calendario, reconocimiento, foráneos y exenciones."
+          "id": "edomex-sma-zmvm",
+          "title": "Secretaría del Medio Ambiente y Desarrollo Sostenible del Estado de México · Programa Hoy No Circula (ZMVM)",
+          "url": "https://sma.edomex.gob.mx/hoynocircula",
+          "sections": "Material oficial de difusión revisado el 11 dic 2026: 18 municipios conurbados, hologramas 1 y 2 de 5:00 a 22:00 por terminación, sábados, exentos D, E, 00, 0, ambulancias, bomberos, policía, escolar y funerario; ejemplo de placa por la última serie. El texto del acuerdo para la ZMVM queda pendiente de cotejo: taxis y foráneos piden revisión."
         }
+      ],
+      "taxiStartMinute": null,
+      "cargoOrdinary": true,
+      "foreignReview": true,
+      "exemptions": [
+        "disability",
+        "schoolTransport",
+        "funeral",
+        "emergency"
       ]
     }
   ]

@@ -252,7 +252,7 @@ void main() {
     );
   });
   test(
-    'expired document, uncovered area, old date and permits require review',
+    'expired document, uncovered cases, old date and permits require review',
     () {
       expect(
         evaluate(
@@ -261,13 +261,14 @@ void main() {
         ).reason,
         'expiredVerification',
       );
+      // Valle de México ya tiene calendario, pero no texto para taxis.
       expect(
         evaluate(
-          car(),
+          car(kind: VehicleKind.taxi),
           DateTime(2026, 10, 22),
           region: Region.valleMexico,
-        ).ordinary,
-        Decision.review,
+        ).reason,
+        'serviceReview',
       );
       expect(evaluate(car(), DateTime(2027, 1, 1)).ordinary, Decision.review);
       expect(
@@ -275,8 +276,8 @@ void main() {
         Decision.review,
       );
       expect(
-        evaluate(car(kind: VehicleKind.taxi), DateTime(2026, 10, 22)).reason,
-        'serviceReview',
+        evaluate(car(kind: VehicleKind.special), DateTime(2026, 10, 22)).reason,
+        'specialReview',
       );
     },
   );

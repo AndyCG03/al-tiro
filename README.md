@@ -10,6 +10,8 @@ Primera versión Flutter de la app de Sidarta. Persona amigable al volante, pale
 - Cinco ilustraciones seleccionables por vehículo, navegación personalizada y guía visual en Ajustes de hologramas 00, 0, 1, 2 y Exento. Ejemplos esquemáticos, no reproducciones oficiales.
 
 - Inicio con resultado ordinario y confirmación separada de avisos extraordinarios.
+- **Tipo de vehículo con reglas propias** (1.1.0): particular, motocicleta, taxi, carga y casos especiales, con ilustraciones para taxi, reparto, caja seca y refrigerado. Taxis: horario de 10:00 a 22:00 en Toluca y en contingencia. Carga: sin circular de 06:00 a 10:00 en contingencia, salvo perecederos en unidad refrigerada; peso y placas federales. Exenciones acreditables (discapacidad, autorregulación, escolar, funerario, emergencias, auto antiguo) según la zona. Fuentes en `documentacion/BASE_NORMATIVA.md`.
+- **Zona por alcaldía o municipio** (1.1.0): buscador con las 16 alcaldías, los 18 municipios del Valle de México (Edoméx, ahora habilitado) y los de Toluca y Tianguistenco.
 - Calendario mensual por vehículo y zona.
 - Vehículos guardados: placa, origen, emisor, holograma y vigencia; edición y eliminación.
 - Alertas y vencimientos dentro de la app.

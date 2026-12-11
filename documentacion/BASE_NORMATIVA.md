@@ -7,6 +7,8 @@ Revisión de fuentes: 22 de octubre de 2026. Esta primera versión es una implem
 1. **Gaceta Oficial del Distrito Federal, 19 junio 2014, No. 1882.** Decreto del Programa Hoy No Circula, apartados IV–XI, páginas 8–11. [Documento oficial](https://data.consejeria.cdmx.gob.mx/portal_old/uploads/gacetas/1906201421236d2801b.pdf). Copia en `fuentes/cdmx_2014-06-19.pdf`.
 2. **Gaceta del Gobierno del Estado de México, 30 junio 2025**, acuerdo para las zonas metropolitanas del Valle de Toluca y Santiago Tianguistenco, artículos PRIMERO–SEXTO y OCTAVO, páginas 80–82. [Documento oficial](https://legislacion.edomex.gob.mx/sites/legislacion.edomex.gob.mx/files/files/pdf/gct/2025/junio/jun301/jun301c.pdf). Copia en `fuentes/edomex_2025-06-30.pdf`.
 3. **Gaceta Oficial de la Ciudad de México, 1 de julio de 2026, No. 1892**, programa de verificación del segundo semestre. [Documento oficial](https://proyectos.sedema.cdmx.gob.mx/datos/storage/app/media/gacetas/GOCDMX_26-07-01_DGCA.pdf). Localizado el 4 de noviembre de 2026. Queda pendiente cotejar sus disposiciones y convenios contra las reglas de la app.
+4. **Gaceta Oficial de la Ciudad de México, 28 de mayo de 2019**, Programa para Prevenir y Responder a Contingencias Ambientales Atmosféricas. Sección XI (medidas en transporte) y XII.1–XII.2 (exenciones y aplicaciones específicas), páginas 18–21. [Documento oficial](https://proyectos.sedema.cdmx.gob.mx/datos/storage/app/media/gacetas/GOCDMX_19-05-28_programacontingencias.pdf). Copia en `fuentes/cdmx_pcaa_2019-05-28.pdf`.
+5. **Secretaría del Medio Ambiente y Desarrollo Sostenible del Estado de México, programa Hoy No Circula** ([sma.edomex.gob.mx/hoynocircula](https://sma.edomex.gob.mx/hoynocircula)), material oficial de difusión revisado el 11 de diciembre de 2026: 18 municipios conurbados de la ZMVM, calendario, exentos («D», «E», 00, 0, emergencias, escolar, funerario) y ejemplo de placa por la última serie. Es la base de la zona Valle de México mientras se coteja el texto del acuerdo.
 
 La Gaceta CDMX, la Gaceta del Gobierno del Estado de México y el Diario Oficial de la Federación son publicaciones distintas. No existe una sola regla nacional de circulación obtenible únicamente del color de la placa o de los años del auto.
 
@@ -26,7 +28,21 @@ En CDMX, los numerales 14.3 y 14.4 de la Gaceta del 1 de julio de 2026 distingue
 | Sólo letras | Tratamiento viernes/par | CDMX X; tabla mexiquense para matrículas sin número |
 | Quinto sábado | Revisión explícita, sin inventar una resolución | Tabla mexiquense remite a CAMe; requiere disposición aplicable |
 | Motocicletas, régimen ordinario | Exención ordinaria; avisos se revisan aparte | Transitorio SÉPTIMO CDMX; Edoméx SEXTO XI |
-| Taxi, carga, permisos y casos especiales | Revisión específica; no se aplican reglas de particular | Regímenes adicionales y excepciones |
+| Taxi, calendario ordinario CDMX | Mismas tablas que particulares, 05:00–22:00 | CDMX I (definición de taxi) y IV.3–IV.4 («particulares, de carga, de transporte colectivo de pasajeros y taxis») |
+| Taxi, calendario ordinario Toluca/Tianguistenco | 10:00–22:00 | Edoméx TERCERO («transporte local público de pasajeros») |
+| Taxi en contingencia (CDMX/Valle de México) | Restricción del comunicado (10:00–22:00) si su holograma está restringido; su día ordinario empieza a las 10:00 | PCAA 2019 XII.1; comunicado de la CAMe, inciso 7 |
+| Taxi en Valle de México (Edoméx), ordinario | Revisión | Sin texto revisado |
+| Carga, calendario ordinario | Mismas tablas que particulares (todas las zonas) | CDMX IV.1–IV.4; Edoméx TERCERO; SMA Edoméx |
+| Carga en contingencia | 06:00–10:00 sin circular, placa local o federal; otros horarios por holograma piden revisión | PCAA 2019 XI; comunicado, inciso 6 (los incisos 1–3 dicen «de uso particular») |
+| Perecederos en unidad refrigerada | Exentos de la contingencia; calendario ordinario igual | PCAA 2019 XII.1 |
+| Carga con placas federales | Calendario ordinario en revisión; ventana de contingencia sí aplica | PCAA 2019 XI («placa local y federal») |
+| Carga de más de 3.8 t en CDMX | Nota: horarios y vialidades de la Semovi (Centro Histórico, vías primarias); no cambia la decisión | Avisos de la Semovi en la Gaceta CDMX |
+| Discapacidad, escolar, funerario, emergencias | Exentos (también en contingencia), con nota del documento a portar | CDMX VII.3, VII.5–VII.7; Edoméx SEXTO II, IV–VI; PCAA XII.1; SMA Edoméx |
+| Autorregulación | Exento en CDMX, Toluca y Tianguistenco; revisión en Valle de México | Programa de autorregulación diésel SEDEMA; Edoméx SEXTO I («A») |
+| Placas de auto antiguo | Exento en Toluca/Tianguistenco; revisión en CDMX y Valle de México | Edoméx SEXTO X; PCAA XII.2 (sin holograma = holograma 2) |
+| Foráneos no reconocidos en Valle de México | Revisión | Sin texto revisado para esa zona |
+| Valle de México (Edoméx) | Calendario de los 18 municipios; placa por la última serie | SMA Edoméx (fuente 5) |
+| Permisos y casos especiales | Revisión específica | Regímenes adicionales y excepciones |
 | Contingencias / suspensión | Modelo de avisos versionados vía API | CDMX XI; Edoméx QUINTO/OCTAVO |
 | Holograma efectivo ante contingencia | Sin holograma, placa foránea no reconocida o placa sólo de letras → mismo trato que holograma 2 (`none`); 0/00 vigentes valen sin importar la entidad; exentos y motos conservan el suyo (`RulesEngine.contingencyHologram`; vectores en `test/engine_vectors.json`) | Comunicados de la CAMe del 7–9 dic 2026, inciso 4 de «Restricciones a la circulación» y segunda exención. [Ejemplo](https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i-de-contingencia-ambiental-atmosferica-por-ozono-en-la-zona-metropolitana-del-valle-de-mexico-10-00-hrs) |
 | Certificado vencido o sin vigencia | Revisión, sin asignar holograma por modelo | No se presume una constancia vigente |
@@ -35,7 +51,7 @@ En CDMX, los numerales 14.3 y 14.4 de la Gaceta del 1 de julio de 2026 distingue
 
 El conjunto local contiene una base ordinaria para CDMX y para Toluca/Tianguistenco. El reconocimiento ampliado de constancias en CDMX queda sujeto a actualizar el programa semestral: la lista local conservadora no pretende sustituir convenios posteriores. No se han incorporado por completo pase turístico, discapacidad, autos antiguos, autorregulación, emergencias, regímenes profesionales y excepciones de trayecto. Se identifican como casos de revisión, no como prohibiciones ni exenciones automáticas.
 
-Valle de México del lado mexiquense está marcado como cobertura pendiente: el acuerdo de 2025 no debe extrapolarse automáticamente a esos municipios, pues remite a otro acuerdo. La selección de una zona no geolocaliza al usuario ni demuestra que esté dentro de sus municipios.
+Valle de México del lado mexiquense se habilitó el 11 de diciembre de 2026 con el material oficial de la SMA del Estado de México (fuente 5). Taxis, foráneos no reconocidos y autorregulación piden revisión allí hasta cotejar el texto del acuerdo para la ZMVM; el acuerdo de Toluca no se extrapola. La selección de una zona no geolocaliza al usuario ni demuestra que esté dentro de sus municipios.
 
 Los campos `reviewFrom`/`reviewThrough` son la ventana de revisión del conjunto de software (julio–diciembre 2026), no la fecha de derogación legal de un decreto. Al salir de esa ventana la app pide actualización. Las reglas deberán ser cotejadas con reformas, programas semestrales, convenios y avisos vigentes antes de ofrecer un servicio operativo de autorización de circulación.
 

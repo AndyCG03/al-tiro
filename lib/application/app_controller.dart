@@ -26,6 +26,9 @@ class AppController extends ChangeNotifier {
   List<Vehicle> vehicles = [];
   String? selectedId;
   Region region = Region.cdmx;
+
+  /// Alcaldía o municipio elegido en el selector de zona (opcional).
+  String municipality = '';
   ThemeMode themeMode = ThemeMode.system;
   String language = 'es';
   bool reminders = true,
@@ -78,6 +81,7 @@ class AppController extends ChangeNotifier {
         tutorialComplete = j['tutorialComplete'] == true;
         selectedId = j['selectedId'];
         region = Region.values.byName(j['region']);
+        municipality = j['municipality'] as String? ?? '';
         themeMode = ThemeMode.values.byName(j['theme']);
         language = ['es', 'en'].contains(j['language']) ? j['language'] : 'es';
         reminders = j['reminders'] == true;
@@ -104,6 +108,7 @@ class AppController extends ChangeNotifier {
           'vehicles': vehicles.map((v) => v.toJson()).toList(),
           'selectedId': selectedId,
           'region': region.name,
+          'municipality': municipality,
           'theme': themeMode.name,
           'language': language,
           'reminders': reminders,
@@ -155,9 +160,10 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> setRegion(Region value) async {
+  Future<void> setRegion(Region value, {String? municipality}) async {
     _request++;
     region = value;
+    this.municipality = municipality ?? '';
     snapshot = null;
     notifyListeners();
     await _save();

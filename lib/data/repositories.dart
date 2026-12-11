@@ -113,6 +113,7 @@ class ApiRepository implements CirculationRepository {
         forDate: DateTime.parse(j['date']),
         checkedAt: DateTime.parse(j['checkedAt']).toUtc(),
         freshUntil: DateTime.parse(j['freshUntil']).toUtc(),
+        contingency: ContingencyDay.tryParse(j['contingency']),
       );
       final calendar = j['ordinaryCalendar'];
       final digits = calendar is Map && calendar['date'] == dateKey(date)

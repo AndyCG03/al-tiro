@@ -77,15 +77,57 @@ void main() {
     await tester.ensureVisible(find.text('Agregar mi auto'));
     await tester.tap(find.text('Agregar mi auto'));
     await tester.pumpAndSettle();
-    expect(find.text('Nombre de tu auto'), findsOneWidget);
+    expect(find.byType(VehicleKindPicker), findsOneWidget);
+    final formList = find
+        .descendant(
+          of: find.byKey(const Key('vehicle-form-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    Future<void> reveal(Finder target, double delta) async {
+      await tester.scrollUntilVisible(target, delta, scrollable: formList);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.scrollUntilVisible(
+      find.text('SUV'),
+      150,
+      scrollable: formList,
+    );
     expect(find.byType(VehicleArtPicker), findsOneWidget);
     await tester.ensureVisible(find.text('SUV'));
-    await tester.tap(find.text('SUV'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SUV'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(
       tester.widget<VehicleArtPicker>(find.byType(VehicleArtPicker)).value,
       VehicleAppearance.suv,
     );
+    // Carga: sólo ilustraciones de carga y detalles de perecederos.
+    await reveal(find.text('Carga'), -150);
+    await tester.tap(find.text('Carga'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Transporta perecederos en unidad refrigerada'),
+      150,
+      scrollable: formList,
+    );
+    expect(
+      tester.widget<VehicleArtPicker>(find.byType(VehicleArtPicker)).options,
+      appearancesByKind[VehicleKind.cargo],
+    );
+    // Taxi: una sola ilustración, sin selector de apariencia.
+    await reveal(find.text('Taxi'), -150);
+    await tester.tap(find.text('Taxi'));
+    await tester.pumpAndSettle();
+    expect(find.byType(VehicleArtPicker), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Nombre del vehículo'),
+      150,
+      scrollable: formList,
+    );
+    expect(find.text('Nombre del vehículo'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     a.dispose();

@@ -116,61 +116,75 @@ class GaragePage extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text('${t('lastVerified')}: ${dateKey(v.lastVerified!)}'),
                   ],
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          openVehicleDocuments(c, controller, v.id),
-                      icon: const Icon(Icons.folder_open_outlined, size: 20),
-                      label: Text(
-                        t('documentsCount')
-                            .replaceAll('{n}', '${v.documents.length}'),
+                  _ProfileChips(v),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ActionTile(
+                        icon: Icons.folder_open_outlined,
+                        label: t(
+                          'documentsCount',
+                        ).replaceAll('{n}', '${v.documents.length}'),
+                        onTap: () => openVehicleDocuments(c, controller, v.id),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.support_agent_outlined, size: 20),
-                      label: Text(t('assistanceAndServices')),
-                      onPressed: () => _openAssistance(c, v),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => Navigator.of(c).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => MaintenancePage(
-                            controller: controller,
-                            vehicleId: v.id,
+                      const SizedBox(width: 8),
+                      _ActionTile(
+                        icon: Icons.support_agent_outlined,
+                        label: t('assistanceAndServices'),
+                        onTap: () => _openAssistance(c, v),
+                      ),
+                      const SizedBox(width: 8),
+                      _ActionTile(
+                        icon: Icons.build_outlined,
+                        label: t('maintenance'),
+                        onTap: () => Navigator.of(c).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => MaintenancePage(
+                              controller: controller,
+                              vehicleId: v.id,
+                            ),
                           ),
                         ),
                       ),
-                      icon: const Icon(Icons.build_outlined, size: 20),
-                      label: Text(t('maintenance')),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => controller.select(v.id),
-                      icon: Icon(
-                        controller.active?.id == v.id
-                            ? Icons.check_circle
-                            : Icons.circle_outlined,
-                        size: 20,
-                      ),
-                      label: Text(
-                        controller.active?.id == v.id
-                            ? t('activeCar')
-                            : t('selectCar'),
-                      ),
-                    ),
+                    child: controller.active?.id == v.id
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Theme.of(c).colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.check_circle,
+                                  size: 20,
+                                  color: Theme.of(c).colorScheme.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  t('activeCar'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: Theme.of(
+                                      c,
+                                    ).colorScheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : OutlinedButton.icon(
+                            onPressed: () => controller.select(v.id),
+                            icon: const Icon(Icons.circle_outlined, size: 20),
+                            label: Text(t('selectCar')),
+                          ),
                   ),
                 ],
               ),
@@ -310,6 +324,123 @@ class _ValidityStatus extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Datos que cambian las reglas (peso, refrigeración, placas federales y
+/// exenciones), visibles sin abrir el formulario.
+class _ProfileChips extends StatelessWidget {
+  const _ProfileChips(this.v);
+  final Vehicle v;
+  @override
+  Widget build(BuildContext c) {
+    final t = AppText.of(c), scheme = Theme.of(c).colorScheme;
+    final chips = <(IconData, String)>[
+      if (v.kind == VehicleKind.cargo) ...[
+        (
+          Icons.local_shipping_outlined,
+          t(v.cargoWeight == CargoWeight.heavy ? 'cargoHeavy' : 'cargoLight'),
+        ),
+        if (v.refrigeratedPerishables) (Icons.ac_unit, t('reefer')),
+        if (v.federalPlates) (Icons.flag_outlined, t('federalPlates')),
+      ],
+      for (final e in v.exemptions) (Icons.verified_outlined, t('ex_${e.name}')),
+    ];
+    if (chips.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final (icon, label) in chips)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: scheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: scheme.onSecondaryContainer),
+                  const SizedBox(width: 5),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSecondaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext c) {
+    final scheme = Theme.of(c).colorScheme;
+    return Expanded(
+      child: Material(
+        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: scheme.primary),
+                  const SizedBox(height: 6),
+                  // Una sola palabra larga se reduce en lugar de partirse.
+                  if (!label.contains(' '))
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

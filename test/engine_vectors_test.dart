@@ -13,9 +13,9 @@ void main() {
   final rules =
       jsonDecode(File('assets/data/rules.json').readAsStringSync())
           as Map<String, dynamic>;
-  final policy = RulePolicy.fromJson(
+  RulePolicy policyFor(String region) => RulePolicy.fromJson(
     Map<String, dynamic>.from(
-      (rules['policies'] as List).firstWhere((p) => p['region'] == 'cdmx'),
+      (rules['policies'] as List).firstWhere((p) => p['region'] == region),
     ),
   );
   final f = vectors['feed'] as Map<String, dynamic>;
@@ -26,30 +26,33 @@ void main() {
   NoticeFeed feed(bool complete) => NoticeFeed(
     items: items,
     complete: complete,
-    region: Region.cdmx,
+    region: Region.values.byName(f['region']),
     forDate: DateTime.parse(f['date']),
     checkedAt: DateTime.parse(f['checkedAt']).toUtc(),
     freshUntil: DateTime.parse(f['freshUntil']).toUtc(),
+    contingency: ContingencyDay.tryParse(f['contingency']),
   );
+
+  test('the contingency of the vectors parses', () {
+    expect(ContingencyDay.tryParse(f['contingency'])?.hasCargoWindow, isTrue);
+  });
 
   for (final c in (vectors['cases'] as List).cast<Map<String, dynamic>>()) {
     test(c['name'], () {
       final v = c['vehicle'] as Map<String, dynamic>;
-      final vehicle = Vehicle(
-        id: 'v',
-        name: 'Auto',
-        plate: v['plate'],
-        modelYear: 2015,
-        origin: v['issuer'],
-        issuer: v['issuer'],
-        hologram: Hologram.values.byName(v['hologram']),
-        kind: VehicleKind.values.byName(v['kind'] ?? 'car'),
-        validUntil: DateTime.parse(v['validUntil'] ?? '2027-06-30'),
-      );
+      final vehicle = Vehicle.fromJson({
+        'id': 'v',
+        'name': 'Auto',
+        'modelYear': 2015,
+        'origin': v['issuer'],
+        'kind': 'car',
+        'validUntil': '2027-06-30',
+        ...v,
+      });
       final result = const RulesEngine().evaluate(
         vehicle: vehicle,
         date: DateTime.parse(c['date']),
-        policy: policy,
+        policy: policyFor(c['region'] ?? 'cdmx'),
         feed: feed(c['feedConfirmed'] != false),
         now: now,
       );

@@ -80,6 +80,17 @@ class _VehicleFormState extends State<VehicleForm> {
   late DateTime? validUntil = widget.vehicle?.validUntil,
       lastVerified = widget.vehicle?.lastVerified;
   late bool permit = widget.vehicle?.isPermit ?? false;
+  late CargoWeight cargoWeight =
+      widget.vehicle?.cargoWeight ?? CargoWeight.light;
+  late bool refrigerated = widget.vehicle?.refrigeratedPerishables ?? false,
+      federal = widget.vehicle?.federalPlates ?? false;
+  late Set<Exemption> exemptions = {...?widget.vehicle?.exemptions};
+
+  void setKind(VehicleKind value) => setState(() {
+    kind = value;
+    final allowed = appearancesByKind[value]!;
+    if (!allowed.contains(appearance)) appearance = allowed.first;
+  });
   bool saving = false, dateError = false;
   String? dateProblem;
 
@@ -135,7 +146,9 @@ class _VehicleFormState extends State<VehicleForm> {
 
   Future<void> save() async {
     final needsDate =
-        !permit && kind == VehicleKind.car && hologram != Hologram.none;
+        !permit &&
+        [VehicleKind.car, VehicleKind.taxi, VehicleKind.cargo].contains(kind) &&
+        hologram != Hologram.none;
     setState(() => dateError = needsDate && validUntil == null);
     final today = civilDate(widget.controller.now);
     final t = AppText.of(context);
@@ -170,6 +183,10 @@ class _VehicleFormState extends State<VehicleForm> {
       insurer: _insurer.trim(),
       policyNumber: _policyNumber.trim(),
       assistancePhone: _assistancePhone.trim(),
+      cargoWeight: cargoWeight,
+      refrigeratedPerishables: kind == VehicleKind.cargo && refrigerated,
+      federalPlates: kind == VehicleKind.cargo && federal,
+      exemptions: exemptions,
     );
     await widget.controller.saveVehicle(vehicle);
     if (mounted) {
@@ -191,24 +208,41 @@ class _VehicleFormState extends State<VehicleForm> {
             child: Form(
               key: _form,
               child: ListView(
+                key: const Key('vehicle-form-list'),
                 padding: const EdgeInsets.all(24),
                 children: [
                   PageHeading(
                     t(widget.vehicle == null ? 'carForm' : 'editCar'),
                     t('formBody'),
                   ),
-                  VehicleArtPicker(
-                    value: appearance,
-                    onChanged: (v) => setState(() {
-                      appearance = v;
-                      if (v == VehicleAppearance.moto) {
-                        kind = VehicleKind.motorcycle;
-                      } else if (kind == VehicleKind.motorcycle) {
-                        kind = VehicleKind.car;
-                      }
-                    }),
-                  ),
-                  const SizedBox(height: 24),
+                  VehicleKindPicker(value: kind, onChanged: setKind),
+                  const SizedBox(height: 22),
+                  if (appearancesByKind[kind]!.length > 1) ...[
+                    VehicleArtPicker(
+                      value: appearance,
+                      options: appearancesByKind[kind]!,
+                      onChanged: (v) => setState(() {
+                        appearance = v;
+                        if (kind == VehicleKind.cargo) {
+                          refrigerated = v == VehicleAppearance.reefer
+                              ? true
+                              : refrigerated;
+                        }
+                      }),
+                    ),
+                    const SizedBox(height: 22),
+                  ],
+                  if (kind == VehicleKind.cargo) ...[
+                    _CargoDetails(
+                      weight: cargoWeight,
+                      refrigerated: refrigerated,
+                      federal: federal,
+                      onWeight: (w) => setState(() => cargoWeight = w),
+                      onRefrigerated: (v) => setState(() => refrigerated = v),
+                      onFederal: (v) => setState(() => federal = v),
+                    ),
+                    const SizedBox(height: 22),
+                  ],
                   field(
                     TextFormField(
                       controller: _name,
@@ -275,30 +309,6 @@ class _VehicleFormState extends State<VehicleForm> {
                           )
                           .toList(),
                       onChanged: (s) => setState(() => origin = s!),
-                    ),
-                  ),
-                  field(
-                    DropdownButtonFormField<VehicleKind>(
-                      key: ValueKey(kind),
-                      isExpanded: true,
-                      initialValue: kind,
-                      decoration: InputDecoration(labelText: t('kind')),
-                      items: VehicleKind.values
-                          .map(
-                            (v) => DropdownMenuItem(
-                              value: v,
-                              child: Text(t(v.name)),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) => setState(() {
-                        kind = v!;
-                        if (kind == VehicleKind.motorcycle) {
-                          appearance = VehicleAppearance.moto;
-                        } else if (appearance == VehicleAppearance.moto) {
-                          appearance = VehicleAppearance.hatchback;
-                        }
-                      }),
                     ),
                   ),
                   field(
@@ -399,7 +409,12 @@ class _VehicleFormState extends State<VehicleForm> {
                     value: permit,
                     onChanged: (v) => setState(() => permit = v),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 8),
+                  _ExemptionsPicker(
+                    value: exemptions,
+                    onChanged: (v) => setState(() => exemptions = v),
+                  ),
+                  const SizedBox(height: 8),
                   ExpansionTile(
                     tilePadding: EdgeInsets.zero,
                     maintainState: true,
@@ -480,4 +495,121 @@ class _HelpText extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _CargoDetails extends StatelessWidget {
+  const _CargoDetails({
+    required this.weight,
+    required this.refrigerated,
+    required this.federal,
+    required this.onWeight,
+    required this.onRefrigerated,
+    required this.onFederal,
+  });
+  final CargoWeight weight;
+  final bool refrigerated, federal;
+  final ValueChanged<CargoWeight> onWeight;
+  final ValueChanged<bool> onRefrigerated, onFederal;
+  @override
+  Widget build(BuildContext c) {
+    final t = AppText.of(c), scheme = Theme.of(c).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('cargoDetails'), style: Theme.of(c).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<CargoWeight>(
+              segments: [
+                ButtonSegment(
+                  value: CargoWeight.light,
+                  label: Text(t('cargoLight')),
+                  icon: const Icon(Icons.local_shipping_outlined),
+                ),
+                ButtonSegment(
+                  value: CargoWeight.heavy,
+                  label: Text(t('cargoHeavy')),
+                  icon: const Icon(Icons.fire_truck_outlined),
+                ),
+              ],
+              selected: {weight},
+              onSelectionChanged: (v) => onWeight(v.first),
+            ),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.ac_unit),
+            title: Text(t('refrigeratedPerishables')),
+            subtitle: Text(t('refrigeratedHelp')),
+            isThreeLine: true,
+            value: refrigerated,
+            onChanged: onRefrigerated,
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.flag_outlined),
+            title: Text(t('federalPlates')),
+            subtitle: Text(t('federalHelp')),
+            value: federal,
+            onChanged: onFederal,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _exemptionIcons = <Exemption, IconData>{
+  Exemption.disability: Icons.accessible_forward,
+  Exemption.autoregulation: Icons.eco_outlined,
+  Exemption.schoolTransport: Icons.school_outlined,
+  Exemption.funeral: Icons.local_florist_outlined,
+  Exemption.emergency: Icons.emergency_outlined,
+  Exemption.antique: Icons.history_edu_outlined,
+};
+
+class _ExemptionsPicker extends StatelessWidget {
+  const _ExemptionsPicker({required this.value, required this.onChanged});
+  final Set<Exemption> value;
+  final ValueChanged<Set<Exemption>> onChanged;
+  @override
+  Widget build(BuildContext c) {
+    final t = AppText.of(c), scheme = Theme.of(c).colorScheme;
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      initiallyExpanded: value.isNotEmpty,
+      title: Text(t('exemptionsTitle')),
+      subtitle: Text(
+        value.isEmpty
+            ? t('exemptionsBody')
+            : value.map((e) => t('ex_${e.name}')).join(' · '),
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      ),
+      childrenPadding: const EdgeInsets.only(bottom: 12),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final e in Exemption.values)
+              FilterChip(
+                avatar: Icon(_exemptionIcons[e], size: 18),
+                label: Text(t('ex_${e.name}')),
+                selected: value.contains(e),
+                onSelected: (on) =>
+                    onChanged(on ? {...value, e} : ({...value}..remove(e))),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
