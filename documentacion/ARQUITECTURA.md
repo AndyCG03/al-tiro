@@ -32,4 +32,4 @@ Modo claro, oscuro o del sistema; idioma y preferencias guardados. Manrope se in
 
 Funciona: alta/edición/eliminación de vehículos, varios autos, consultas ordinarias por fecha, calendario mensual, ventanas horarias, recordatorios dentro de la app, enlaces oficiales, preferencias, idiomas y tema. El cliente API está implementado y probado con un servidor simulado en pruebas.
 
-Pendiente: servicio remoto de avisos reales, OCR de placas, notificaciones en segundo plano, pruebas en un dispositivo Android físico y revisión normativa exhaustiva de todas las excepciones y reformas vigentes. Los supuestos no implementados se marcan para revisión; no se simula que funcionan.
+Desde diciembre de 2026 el servicio remoto corre en el VPS (`06_sitio_api`): lee los comunicados de la CAMe y confirma CDMX y Valle de México automáticamente. Pendiente: OCR de placas, notificaciones en segundo plano, pruebas en un dispositivo Android físico y revisión normativa exhaustiva de todas las excepciones y reformas vigentes. Los supuestos no implementados se marcan para revisión; no se simula que funcionan.

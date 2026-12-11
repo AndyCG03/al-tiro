@@ -266,6 +266,16 @@ class ResultDetail extends StatelessWidget {
               ),
             ),
           ],
+          for (final url in result.sourceUrls)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => openOfficial(c, url),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text('${t('sourceBulletin')} · ${Uri.parse(url).host}'),
+              ),
+            ),
           for (final note in result.advisories)
             Padding(
               padding: const EdgeInsets.only(top: 8),

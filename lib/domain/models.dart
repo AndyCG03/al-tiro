@@ -334,6 +334,7 @@ class RulePolicy {
     this.cargoOrdinary = false,
     this.foreignReview = false,
     this.exemptions = const {},
+    this.lettersOnlyEverySaturday = false,
   });
   final String version;
   final Region region;
@@ -352,6 +353,10 @@ class RulePolicy {
 
   /// Los foráneos no reconocidos piden revisión (sin texto para esa zona).
   final bool foreignReview;
+
+  /// Placas sólo de letras descansan todos los sábados (tabla mexiquense:
+  /// «matrículas sin número»). En CDMX se tratan como terminación par (X).
+  final bool lettersOnlyEverySaturday;
 
   /// Exenciones que reconoce el programa de la zona.
   final Set<Exemption> exemptions;
@@ -399,6 +404,7 @@ class RulePolicy {
       taxiStartMinute: j['taxiStartMinute'] as int?,
       cargoOrdinary: j['cargoOrdinary'] == true,
       foreignReview: j['foreignReview'] == true,
+      lettersOnlyEverySaturday: j['lettersOnlyEverySaturday'] == true,
       exemptions: {
         for (final name in (j['exemptions'] as List?) ?? const [])
           ...Exemption.values.where((e) => e.name == name),
@@ -579,7 +585,17 @@ class CirculationResult {
     this.noticeTitles = const [],
     this.notices = const [],
     this.advisories = const [],
+    this.contingencySource,
   });
+
+  /// Comunicado del que salió una ventana de carga o taxi (si aplicó).
+  final String? contingencySource;
+
+  /// Enlaces oficiales que respaldan este resultado.
+  List<String> get sourceUrls => {
+    ...notices.map((n) => n.url),
+    ?contingencySource,
+  }.toList();
 
   /// Notas que no cambian la decisión (p. ej. permisos que hay que portar,
   /// horarios de carga pesada de la Semovi). Claves de AppText.

@@ -2,7 +2,7 @@
   "policies": [
     {
       "schemaVersion": 1,
-      "version": "2026.12.11-servicios.1",
+      "version": "2026.12.11-servicios.2",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -59,11 +59,12 @@
         "funeral",
         "emergency",
         "autoregulation"
-      ]
+      ],
+      "lettersOnlyEverySaturday": false
     },
     {
       "schemaVersion": 1,
-      "version": "2026.12.11-servicios.1",
+      "version": "2026.12.11-servicios.2",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -123,11 +124,12 @@
         "emergency",
         "autoregulation",
         "antique"
-      ]
+      ],
+      "lettersOnlyEverySaturday": true
     },
     {
       "schemaVersion": 1,
-      "version": "2026.12.11-servicios.1",
+      "version": "2026.12.11-servicios.2",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -187,11 +189,12 @@
         "emergency",
         "autoregulation",
         "antique"
-      ]
+      ],
+      "lettersOnlyEverySaturday": true
     },
     {
       "schemaVersion": 1,
-      "version": "2026.12.11-servicios.1",
+      "version": "2026.12.11-servicios.2",
       "reviewFrom": "2026-07-01",
       "reviewThrough": "2026-12-31",
       "weekdayDigits": {
@@ -249,7 +252,8 @@
         "schoolTransport",
         "funeral",
         "emergency"
-      ]
+      ],
+      "lettersOnlyEverySaturday": true
     }
   ]
 }

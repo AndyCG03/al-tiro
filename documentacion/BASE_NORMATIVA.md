@@ -42,6 +42,9 @@ En CDMX, los numerales 14.3 y 14.4 de la Gaceta del 1 de julio de 2026 distingue
 | Placas de auto antiguo | Exento en Toluca/Tianguistenco; revisión en CDMX y Valle de México | Edoméx SEXTO X; PCAA XII.2 (sin holograma = holograma 2) |
 | Foráneos no reconocidos en Valle de México | Revisión | Sin texto revisado para esa zona |
 | Valle de México (Edoméx) | Calendario de los 18 municipios; placa por la última serie | SMA Edoméx (fuente 5) |
+| Motocicletas en contingencia | Sin restricción en Fase I; nota de Fase II (50 %), que siempre se revisa a mano | Comunicados de Fase I («uso particular»); PCAA 2019 XI |
+| Placas sólo de letras en Edoméx | Viernes y **todos los sábados** | Tabla del acuerdo Edoméx 2025 y SMA («matrículas sin número»); en CDMX, par (X) |
+| Escolar y funerario | Exentos sólo con constancia vigente | PCAA 2019 XII.1 («con holograma de verificación vigente») |
 | Permisos y casos especiales | Revisión específica | Regímenes adicionales y excepciones |
 | Contingencias / suspensión | Modelo de avisos versionados vía API | CDMX XI; Edoméx QUINTO/OCTAVO |
 | Holograma efectivo ante contingencia | Sin holograma, placa foránea no reconocida o placa sólo de letras → mismo trato que holograma 2 (`none`); 0/00 vigentes valen sin importar la entidad; exentos y motos conservan el suyo (`RulesEngine.contingencyHologram`; vectores en `test/engine_vectors.json`) | Comunicados de la CAMe del 7–9 dic 2026, inciso 4 de «Restricciones a la circulación» y segunda exención. [Ejemplo](https://www.gob.mx/comisionambiental/prensa/se-mantiene-la-fase-i-de-contingencia-ambiental-atmosferica-por-ozono-en-la-zona-metropolitana-del-valle-de-mexico-10-00-hrs) |
