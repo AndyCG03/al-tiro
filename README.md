@@ -1,4 +1,14 @@
-# Al Tiro
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AndyCG03/andy_clemente_portfolio/main/public/projects/card-hoy-circula.webp" alt="Al Tiro · Hoy Circula MX" width="100%">
+</p>
+
+<h1 align="center">Al Tiro · Hoy Circula MX</h1>
+
+<p align="center">Calendario de circulación por zona en México</p>
+
+<p align="center">
+  <a href="https://al-tiro.vercel.app"><b>Sitio web</b></a>
+</p>
 
 Primera versión Flutter de la app de Sidarta. Persona amigable al volante, paleta Sidarta naranja/ámbar/carbón y recursos PNG optimizados; interfaz inspirada en las láminas de diseño.
 
@@ -6,9 +16,7 @@ Primera versión Flutter de la app de Sidarta. Persona amigable al volante, pale
 
 - Bienvenida por nombre y tutorial interactivo en cuatro secciones, con vehículo de ejemplo separado de los datos guardados y opción de repetir desde Ajustes.
 - Calendario ordinario con días restringidos naranjas, símbolos y resumen mensual; detalle al seleccionar una fecha.
-
 - Cinco ilustraciones seleccionables por vehículo, navegación personalizada y guía visual en Ajustes de hologramas 00, 0, 1, 2 y Exento. Ejemplos esquemáticos, no reproducciones oficiales.
-
 - Inicio con resultado ordinario y confirmación separada de avisos extraordinarios.
 - **Tipo de vehículo con reglas propias** (1.1.0): particular, motocicleta, taxi, carga y casos especiales, con ilustraciones para taxi, reparto, caja seca y refrigerado. Taxis: horario de 10:00 a 22:00 en Toluca y en contingencia. Carga: sin circular de 06:00 a 10:00 en contingencia, salvo perecederos en unidad refrigerada; peso y placas federales. Exenciones acreditables (discapacidad, autorregulación, escolar, funerario, emergencias, auto antiguo) según la zona. Fuentes en `documentacion/BASE_NORMATIVA.md`.
 - **Zona por alcaldía o municipio** (1.1.0): buscador con las 16 alcaldías, los 18 municipios del Valle de México (Edoméx, ahora habilitado) y los de Toluca y Tianguistenco.
@@ -59,7 +67,6 @@ python -m http.server 8971 --bind 127.0.0.1 --directory build/web
 ```
 
 ## Documentación
-
 - [Arquitectura](documentacion/ARQUITECTURA.md)
 - [Base normativa y cobertura real](documentacion/BASE_NORMATIVA.md)
 - [Contrato de API](documentacion/API.md)
@@ -75,3 +82,10 @@ Los recordatorios son dentro de la app; OCR y notificaciones en segundo plano si
 ## Recursos
 
 El logo y el carro minimalista fueron generados con la herramienta integrada de imágenes y optimizados a PNG con alfa. Los maestros y prompts están en documentacion/. Manrope se incluye con su licencia OFL en assets/fonts/OFL.txt. Los datos de cada vehículo permanecen en el dispositivo; las consultas HTTP de esta versión sólo envían zona y fecha.
+
+---
+
+<p align="center">
+  <sub>Desarrollado por <a href="https://andyclemente.com"><b>Andy Clemente Gago</b></a><br>
+  <a href="https://andyclemente.com">andyclemente.com</a> · <a href="https://github.com/AndyCG03">GitHub</a> · <a href="https://www.linkedin.com/in/andy-clemente-gago/">LinkedIn</a></sub>
+</p>
